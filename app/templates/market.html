@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="font-family: system-ui, sans-serif;">
+    <h2>Predictive Sector Trend Analysis</h2>
+    <p style="color: #64748b;">Select an NSE Sector to fire Facebook Prophet optimization forecasting algorithms across a 1-year horizon.</p>
+    
+    <select id="sectorSelector" onchange="loadSectorForecast()" style="padding: 10px; font-size: 1rem; width: 250px; margin-bottom: 2rem; border-radius: 5px; border: 1px solid #cbd5e1;">
+        <option value="Banking">NSE Banking Sector Index</option>
+        <option value="IT">NSE IT Sector Index</option>
+        <option value="Pharma">NSE Pharma Index</option>
+        <option value="Auto">NSE Auto Index</option>
+    </select>
+
+    <div style="background: white; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+        <div id="loadingIndicator" style="display: none; color: #2563eb; font-weight: bold; padding: 2rem 0; text-align: center;">⏳ Processing Time-Series Hyperparameters... Please wait...</div>
+        <div id="forecastPlot" style="width: 100%; height: 500px;"></div>
+    </div>
+</div>
+
+<script>
+function loadSectorForecast() {
+    var sector = document.getElementById('sectorSelector').value;
+    var loader = document.getElementById('loadingIndicator');
+    var plotDiv = document.getElementById('forecastPlot');
+    
+    loader.style.display = 'block';
+    plotDiv.style.opacity = '0.3';
+    
+    fetch('/api/forecast/' + sector)
+        .then(response => response.json())
+        .then(data => {
+            loader.style.display = 'none';
+            plotDiv.style.opacity = '1';
+            
+            if(!data || data.length === 0) return;
+            
+            // Format arrays for plotting
+            var dates = data.map(row => row.ds);
+            var predictions = data.map(row => row.yhat);
+            var lowerBounds = data.map(row => row.yhat_lower);
+            var upperBounds = data.map(row => row.yhat_upper);
+            
+            // Trace 1: Predicted Core Index Valuation Price Line
+            var traceYhat = {
+                x: dates, y: predictions,
+                type: 'scatter', name: 'Prophet Trend Line',
+                line: { color: '#2563eb', width: 2.5 }
+            };
+            
+            // Trace 2: Upper Bounds Margin Trace
+            var traceUpper = {
+                x: dates, y: upperBounds,
+                type: 'scatter', name: 'Optimistic Ceiling Limit',
+                line: { width: 0 }, showlegend: false
+            };
+            
+            // Trace 3: Lower Bounds Margin shading into bounded visual zone
+            var traceLower = {
+                x: dates, y: lowerBounds,
+                type: 'scatter', name: 'Uncertainty Interval Band',
+                fill: 'tonexty', fillcolor: 'rgba(37, 99, 235, 0.12)',
+                line: { width: 0 }
+            };
+            
+            var layout = {
+                title: sector + ' Sector Projection Map (1 Year out)',
+                xaxis: { title: 'Timeline Index Horizon' },
+                yaxis: { title: 'Normalized Evaluation Value' },
+                margin: { t: 50, b: 50, l: 60, r: 30 }
+            };
+            
+            Plotly.newPlot('forecastPlot', [traceYhat, traceUpper, traceLower], layout);
+        });
+}
+
+// Fire automated execution array map configuration sequence at window bootstrap point
+window.onload = function() {
+    loadSectorForecast();
+};
+</script>
+{% endblock %}

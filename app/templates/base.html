@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinSmart - AI Wealth Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        body { background-color: #f8fafc; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        .sidebar { min-height: 100vh; background-color: #0f172a; color: #f8fafc; box-shadow: 2px 0 5px rgba(0,0,0,0.05); }
+        .sidebar .nav-link { color: #94a3b8; border-radius: 6px; margin-bottom: 5px; font-weight: 500; }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active { color: #fff; background-color: #1e293b; }
+        .sidebar .nav-link i { margin-right: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse p-3">
+            <div class="d-flex align-items-center mb-4 px-2 text-white">
+                <i class="bi bi-graph-up-arrow fs-4 text-primary me-2"></i>
+                <span class="fs-4 fw-bold">FinSmart</span>
+            </div>
+            <hr class="text-secondary">
+            
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.index') }}"><i class="bi bi-house"></i> Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.get_advice') }}"><i class="bi bi-cpu"></i> AI Advisor</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.market_analysis') }}"><i class="bi bi-activity"></i> Market Trends</a>
+                </li>
+            </ul>
+
+            <div class="position-absolute bottom-0 start-0 w-100 p-3">
+                <hr class="text-secondary">
+                {% if current_user.is_authenticated %}
+                    <div class="text-light px-2 mb-2 small"><i class="bi bi-person-circle"></i> {{ current_user.name }}</div>
+                    <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-outline-danger w-100"><i class="bi bi-box-arrow-left"></i> Logout</a>
+                {% else %}
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-primary text-white">Login</a>
+                        <a href="{{ url_for('auth.signup') }}" class="btn btn-sm btn-primary">Sign Up</a>
+                    </div>
+                {% endif %}
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{% if category == 'error' %}danger{% elif category == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/npm/bootstrap.bundle.min.js"></script>
+</body>
+</html>

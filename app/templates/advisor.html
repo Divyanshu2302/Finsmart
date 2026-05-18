@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="font-family: system-ui, sans-serif;">
+    <h2>AI Allocation Advisor Engine</h2>
+    <p style="color: #64748b;">Machine Learning clustering results extracted from user transactional velocity variables.</p>
+    
+    <div style="background: #f8fafc; padding: 25px; border-radius: 8px; border-left: 5px solid #2563eb; margin-bottom: 2rem;">
+        <span style="color: #64748b; text-transform: uppercase; font-size: 0.85rem; font-weight: bold;">Identified Investment Archetype</span>
+        <h1 style="margin: 5px 0 0 0; color: #1e293b;">{{ profile }} Risk Profile</h1>
+    </div>
+
+    <h3>Recommended Strategic Mutual Funds Portfolio</h3>
+    <ul style="list-style-type: none; padding: 0;">
+        {% for fund in funds %}
+            <li style="background: white; padding: 15px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: 600; color: #334155;">📈 {{ fund }}</span>
+                <span style="background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold;">System Pick</span>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="font-family: system-ui, sans-serif;">
+    <h2>Welcome back, {{ name }}!</h2>
+    <p style="color: #64748b;">Here is your live analytics breakdown.</p>
+    
+    <div style="display: flex; gap: 20px; margin-bottom: 2rem;">
+        <div style="background: white; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; flex: 1;">
+            <span style="color: #64748b; font-size: 0.9rem; font-weight: bold; text-transform: uppercase;">Total Asset Wealth</span>
+            <h2 style="margin: 5px 0 0 0; color: #1e293b;">₹{{ total_wealth }}</h2>
+        </div>
+        <div style="background: white; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0; flex: 1;">
+            <span style="color: #64748b; font-size: 0.9rem; font-weight: bold; text-transform: uppercase;">Savings Margin Rate</span>
+            <h2 style="margin: 5px 0 0 0; color: #10b981;">{{ budget.savings_rate }}%</h2>
+        </div>
+    </div>
+
+    <div style="background: white; padding: 20px; border-radius: 8px; border: 1px solid #e2e8f0;">
+        <h3>Expense Allocation by Category</h3>
+        {% if budget.by_category %}
+            <div id="budgetPieChart" style="width: 100%; max-width: 500px; height: 350px; margin: 0 auto;"></div>
+        {% else: %}
+            <p style="color: #94a3b8; font-style: italic;">No expense transactions logged yet to model distribution graphs.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Safe injection filter rendering Python dictionary variables to native Client JSON
+    var chartData = {{ pie_chart_json | safe }};
+    if(chartData && Object.keys(chartData).length > 0) {
+        Plotly.newPlot('budgetPieChart', chartData.data, chartData.layout);
+    }
+</script>
+{% endblock %}
